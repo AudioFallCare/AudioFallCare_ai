@@ -32,10 +32,12 @@ async def notify_fall(
     }
 
     url = f"{settings.SPRING_SERVER_URL}/api/internal/fall"
+    # 백엔드 /api/internal/** 는 X-API-Key 헤더를 검사한다 (InternalApiKeyFilter)
+    headers = {"X-API-Key": settings.INTERNAL_API_KEY} if settings.INTERNAL_API_KEY else {}
 
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
-            response = await client.post(url, json=payload)
+            response = await client.post(url, json=payload, headers=headers)
             response.raise_for_status()
             logger.info("Fall notification sent: guardianId=%s confidence=%.4f", guardian_id, confidence)
             return True
